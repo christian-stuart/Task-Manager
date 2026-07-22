@@ -1,3 +1,5 @@
+from database import create_table #database, sqlite3
+
 def display_menu():
     print("\nTask Manager")
     print("1. Add Task")
@@ -108,4 +110,5 @@ def main():
 
 
 if __name__ == "__main__":
+    create_table()
     main()
