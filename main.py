@@ -1,4 +1,8 @@
-from database import create_table #database, sqlite3
+from database import create_table 
+from database import add_task_to_database
+from database import get_all_tasks
+from database import complete_task_in_database
+from database import delete_task_from_database
 
 def display_menu():
     print("\nTask Manager")
@@ -16,73 +20,75 @@ def add_task(tasks):
         print("Task cannot be empty.")
         return
 
-    task = {
-        "title": title,
-        "completed": False
-    }
+    add_task_to_database(title)
 
-    tasks.append(task)
     print("Task added successfully.")
 
 
-def view_tasks(tasks):
+def view_tasks():
+    tasks = get_all_tasks
+
     if not tasks:
         print("No tasks found.")
         return
 
     print("\nYour Tasks")
 
-    for index, task in enumerate(tasks, start=1):
-        status = "Completed" if task["completed"] else "Pending"
-        print(f"{index}. {task['title']} - {status}")
+    for task in tasks:
+        task_id = task[0]
+        title = task[1]
+        completed = task [2]
 
+        status = "Completed" if completed else "Pending"
+        print(f"{task_id}. {title} - {status}")
 
-def complete_task(tasks):
+def complete_task():
+    tasks = get_all_tasks()
+
     if not tasks:
         print("No tasks available.")
         return
-
-    view_tasks(tasks)
+    view_tasks()
 
     try:
-        task_number = int(input("Enter the task number to complete: "))
-        task_index = task_number - 1
+        task_id = int(input("Enter the task ID to complete: "))
+        valid_ids = [task[0] for task in tasks]
 
-        if task_index < 0 or task_index >= len(tasks):
-            print("Invalid task number.")
+        if task_id not in valid_ids:
+            print("Invalid task ID.")
             return
-
-        tasks[task_index]["completed"] = True
-        print("Task marked as completed.")
+        complete_task_in_database(task_id)
+        print("Task completed.")
 
     except ValueError:
         print("Please enter a valid number.")
 
+def delete_task():
+    tasks = get_all_tasks()
 
-def delete_task(tasks):
     if not tasks:
         print("No tasks available.")
         return
 
-    view_tasks(tasks)
+    view_tasks()
 
     try:
-        task_number = int(input("Enter the task number to delete: "))
-        task_index = task_number - 1
+        task_id = int(input("Enter the task ID to delete: "))
 
-        if task_index < 0 or task_index >= len(tasks):
-            print("Invalid task number.")
+        valid_ids = [task[0] for task in tasks]
+
+        if task_id not in valid_ids:
+            print("Invalid task ID.")
             return
 
-        deleted_task = tasks.pop(task_index)
-        print(f"Deleted: {deleted_task['title']}")
+        delete_task_from_database(task_id)
+        print("Task deleted successfully.")
 
     except ValueError:
         print("Please enter a valid number.")
-
 
 def main():
-    tasks = []
+    create_table()
 
     while True:
         display_menu()
@@ -90,16 +96,16 @@ def main():
         choice = input("Choose an option: ").strip()
 
         if choice == "1":
-            add_task(tasks)
+            add_task()
 
         elif choice == "2":
-            view_tasks(tasks)
+            view_tasks()
 
         elif choice == "3":
-            complete_task(tasks)
+            complete_task()
 
         elif choice == "4":
-            delete_task(tasks)
+            delete_task()
 
         elif choice == "5":
             print("Goodbye!")
@@ -110,5 +116,4 @@ def main():
 
 
 if __name__ == "__main__":
-    create_table()
     main()
