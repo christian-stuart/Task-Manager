@@ -1,10 +1,16 @@
-import sqlite3
+import sqlite3  # Used to create and interact with the SQLite database
 
+
+# Name of the database file
 DATABASE_NAME = "tasks.db"
 
+
+# Creates and returns a connection to the database
 def create_connection():
     return sqlite3.connect(DATABASE_NAME)
 
+
+# Creates the tasks table if it does not already exist
 def create_table():
     connection = create_connection()
     cursor = connection.cursor()
@@ -19,42 +25,50 @@ def create_table():
         """
     )
 
+    # Save changes and close the database connection
     connection.commit()
     connection.close()
 
+
+# Adds a new task to the database
 def add_task_to_database(title):
     connection = create_connection()
     cursor = connection.cursor()
 
-    cursor.executre(
+    cursor.execute(
         """
-        INSERT INTO TASKS (title)
+        INSERT INTO tasks (title)
         VALUES (?)
         """,
         (title,)
     )
 
     connection.commit()
-    cursor.commit()
+    connection.close()
 
+
+# Retrieves all tasks stored in the database
 def get_all_tasks():
     connection = create_connection()
     cursor = connection.cursor()
 
     cursor.execute(
-    """
-    SELECT id, title, completed
-    FROM tasks
-    ORDER BY id
-    """
+        """
+        SELECT id, title, completed
+        FROM tasks
+        ORDER BY id
+        """
     )
 
+    # Store all returned task records
     tasks = cursor.fetchall()
 
-    connection.close
+    connection.close()
 
     return tasks
 
+
+# Marks a selected task as completed
 def complete_task_in_database(task_id):
     connection = create_connection()
     cursor = connection.cursor()
@@ -63,7 +77,7 @@ def complete_task_in_database(task_id):
         """
         UPDATE tasks
         SET completed = 1
-        WHERE id = ??
+        WHERE id = ?
         """,
         (task_id,)
     )
@@ -71,6 +85,8 @@ def complete_task_in_database(task_id):
     connection.commit()
     connection.close()
 
+
+# Deletes a selected task from the database
 def delete_task_from_database(task_id):
     connection = create_connection()
     cursor = connection.cursor()
